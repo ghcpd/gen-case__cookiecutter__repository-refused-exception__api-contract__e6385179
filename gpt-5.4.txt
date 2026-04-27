@@ -1,0 +1,2698 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `b573253e-d3fb-4a66-b8be-27e5b64f8b34`  
+> - **Started:** 4/27/2026, 10:56:19 AM  
+> - **Duration:** 4m 33s  
+> - **Exported:** 4/27/2026, 11:00:53 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_2133de3b.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code and make the needed change end-to-end.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_2133de3b.txt.**
+
+/tmp/prompt_2133de3b.txt
+
+<details>
+<summary>70 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: cookiecutter/cookiecutter
+7. - Local repo: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo  (read & edit files here)
+8. - Docker container: bugbash-aa8e5f0a  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Upgrading cookiecutter causes scripts to crash instead of exiting gracefully when declining to reuse a cached template
+12. 
+13. **Environment:**
+14. - Python 3.11.7
+15. - cookiecutter (latest from main)
+16. - Ubuntu 22.04
+17. - pip 24.x
+18. 
+19. **What happened:**
+20. 
+21. After upgrading cookiecutter to the latest version, my CI pipeline started failing in a weird way. We have a workflow that tries to re-generate a project from a cached template, and if the user (or in our case, the automation) says "no" to both deleting and reusing the old template directory, the tool used to just exit quietly with a zero-ish exit. Now it throws some kind of unhandled exception and blows up with a traceback.
+22. 
+23. We were wrapping the call in a try/except catching SystemExit (which is what the old version raised when you declined everything), and now that doesn't catch whatever new error is being thrown. Our wrapper script just crashes with an ugly traceback instead of handling the refusal gracefully. It's breaking our nightly doc generation job because we cache templates between runs.
+24. 
+25. I also noticed that one of our custom pre-prompt hook scripts that intentionally fails (we use it as a guard to block certain environments) is now producing a different error message than before. The hook still fails, but the error output changed, which is breaking our log parser that looks for specific failure strings.
+26. 
+27. On top of that, we have a template that uses custom prompt messages (the `__prompts__` feature), and something about how the prompts are processed seems off now — one of our ASCII-only templates with simple default values started behaving differently during the prompt phase. Not sure if it's an encoding thing or maybe something about how the context is being handled internally? We haven't changed our template at all.
+28. 
+29. **Steps to reproduce:**
+30. 1. Have a previously cached/downloaded template in the cookiecutter cache directory
+31. 2. Run cookiecutter against the same template
+32. 3. Answer "no" to the delete prompt
+33. 4. Answer "no" to the reuse prompt
+34. 5. Observe: instead of a clean exit, you get a traceback with some custom exception
+35. 
+36. **Expected behavior:**
+37. The tool should exit cleanly like it used to, not throw an unhandled library-specific exception. Any tooling wrapping cookiecutter that catches SystemExit will break.
+38. 
+39. **My guess:**
+40. Maybe this is related to some dependency update? Or possibly a Python version compatibility thing? I'm on 3.11 and maybe the exit handling changed? I also wonder if the Rich library update might have affected prompt behavior somehow. Not sure.
+41. 
+42. This is blocking our release pipeline so any help would be appreciated.
+43. 
+44. ## Setup (if needed)
+45. ```bash
+46. docker exec bugbash-aa8e5f0a bash -c "cd /repo && pip install -e ."
+47. ```
+48. 
+49. ## Testing
+50. Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo are immediately visible
+51. in the container. No sync step is needed.
+52. ```bash
+53. docker exec bugbash-aa8e5f0a bash -c "cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+54. ```
+55. 
+56. ## Workflow
+57. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo.
+58.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+59. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+60. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo.
+61. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+62.    docker exec bugbash-aa8e5f0a bash -c "cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+63. 5. **Iterate** until all tests pass.
+64. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo && git diff` to output the final patch.
+65. 
+66. IMPORTANT:
+67. - Only modify files necessary to fix the bug.
+68. - Do NOT refactor or change unrelated code.
+69. - Ensure ALL existing tests still pass.
+70.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue scope. Next I’m checking the current behavior in the container and tracing the prompt/cache/hook paths in the source to find the common regression point.
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `rg`
+
+**reuse|delete|Repository|SystemExit|pre_prompt|__prompts__|Prompt|cached template|cache_dir**
+
+"reuse|delete|Repository|SystemExit|pre_prompt|__prompts__|Prompt|cached template|cache_dir" in *.py (cookiecutter)
+
+<details>
+<summary>92 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/utils.py:25:def force_delete(func, path, _exc_info) -> None:  # type: ignore[no-untyped-def]
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/utils.py:28:    Usage: `shutil.rmtree(path, onerror=force_delete)`
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/utils.py:40:    shutil.rmtree(path, onerror=force_delete)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:28:    'pre_prompt',
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:121:    with tempfile.NamedTemporaryFile(delete=False, mode='wb', suffix=extension) as temp:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:152:    delete_project_on_failure: bool,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:160:    :param delete_project_on_failure: Delete the project directory on hook
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:170:            if delete_project_on_failure:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:180:def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:181:    """Run pre_prompt hook from repo directory.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:189:    # Check if we have a valid pre_prompt script
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:191:        scripts = find_hook('pre_prompt')
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:200:        run_hook('pre_prompt', str(repo_dir), empty_context)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:27:    InvalidZipRepository,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:29:    RepositoryCloneFailed,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:30:    RepositoryNotFound,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:169:    help='Do not delete project folder on failure',
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:242:        InvalidZipRepository,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:243:        RepositoryNotFound,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:244:        RepositoryCloneFailed,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/main.py:20:from cookiecutter.hooks import run_pre_prompt_hook
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/main.py:94:    # Run pre_prompt hook
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/main.py:95:    repo_dir = str(run_pre_prompt_hook(base_repo_dir)) if accept_hooks else repo_dir
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:15:from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:17:from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:25:    """Prompt user for variable and return the entered value or given default.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:37:        variable = Prompt.ask(f"{prefix}{question}", default=default_value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:44:class YesNoPrompt(Confirm):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:61:    """Prompt the user to reply with 'yes' or 'no' (or equivalent values).
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:79:    return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:83:    """Prompt the user to enter a password.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:87:    return Prompt.ask(question, password=True)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:91:    """Prompt the user to choose from several options for the given variable.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:133:    user_choice = Prompt.ask(prompt, choices=list(choices), default=next(iter(choices)))
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:160:class JsonPrompt(PromptBase[dict]):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:174:    """Prompt the user to provide a dictionary of data.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:188:    return JsonPrompt.ask(
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:252:    """Prompt user with a set of options to choose from.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:270:    """Prompt user with a set of options to choose from.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:286:    """Prompt user to enter a new config.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:296:    prompts = context['cookiecutter'].pop('__prompts__', {})
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:371:    """Prompt user to select the nested template to use.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:374:    :param repo_dir: Repository directory.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:384:    prompts = context['cookiecutter'].pop('__prompts__', {})
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:411:def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:413:    Ask user if it's okay to delete the previously-downloaded file/directory.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:415:    If yes, delete it. If no, checks to see if the old version should be
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:416:    reused. If yes, it's reused; otherwise, Cookiecutter exits.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:419:    :param no_input: Suppress prompt to delete repo and just delete it.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:420:    :return: True if the content was deleted
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:424:        ok_to_delete = True
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:427:            f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:430:        ok_to_delete = read_user_yes_no(question, 'yes')
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:432:    if ok_to_delete:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:438:    ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:440:    if ok_to_reuse:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:443:    msg = "User declined to delete or reuse the existing repository."
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:444:    raise RepositoryRefused(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:28:from cookiecutter.prompt import YesNoPrompt
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:114:                context[variable] = YesNoPrompt().process_response(overwrite)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:308:    delete_project_on_failure: bool,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:316:    :param delete_project_on_failure: Delete the project directory on hook
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:326:        repo_dir, hook_name, project_dir, context, delete_project_on_failure
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:381:    delete_project_on_failure = output_directory_created and not keep_project_on_failure
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:385:            repo_dir, 'pre_gen_project', project_dir, context, delete_project_on_failure
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:432:                    if delete_project_on_failure:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:455:                    if delete_project_on_failure:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/generate.py:466:            delete_project_on_failure,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:16:    RepositoryCloneFailed,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:17:    RepositoryNotFound,
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:21:from cookiecutter.prompt import prompt_and_delete
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:101:        clone = prompt_and_delete(repo_dir, no_input=no_input)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:129:                raise RepositoryNotFound(msg) from clone_error
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/vcs.py:135:                raise RepositoryCloneFailed(msg) from clone_error
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:12:from cookiecutter.exceptions import InvalidZipRepository
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:13:from cookiecutter.prompt import prompt_and_delete, read_repo_password
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:43:        # and prompt to delete if it already exists.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:48:            download = prompt_and_delete(zip_path, no_input=no_input)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:73:                raise InvalidZipRepository(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:80:                raise InvalidZipRepository(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:100:                        raise InvalidZipRepository(msg) from e
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:103:                    raise InvalidZipRepository(msg) from runtime_err
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:119:                                raise InvalidZipRepository(msg) from e
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/zipfile.py:123:        raise InvalidZipRepository(msg) from e
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/repository.py:9:from cookiecutter.exceptions import RepositoryNotFound
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/repository.py:99:    :raises: `RepositoryNotFound` if a repository directory could not be found.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/repository.py:139:    raise RepositoryNotFound(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:158:class RepositoryNotFound(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:166:class RepositoryCloneFailed(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:174:class InvalidZipRepository(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:183:class RepositoryRefused(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:187:    Raised when the user declines to delete and re-download or reuse
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests in container**
+
+$ docker exec bugbash-aa8e5f0a bash -lc 'cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII\ default\ prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>30 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail FAILED
+
+=================================== FAILURES ===================================
+_____________________ test_run_pre_prompt_python_hook_fail _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x70741a370b80>
+
+    def test_run_pre_prompt_python_hook_fail(monkeypatch) -> None:
+        """Verify pre_prompt.py will fail when a given env var is present."""
+        message = 'Pre-Prompt Hook script failed'
+        with monkeypatch.context() as m:
+            m.setenv('COOKIECUTTER_FAIL_PRE_PROMPT', '1')
+            with pytest.raises(FailedHookException) as excinfo:
+                hooks.run_pre_prompt_hook(repo_dir='tests/test-pyhooks/')
+>       assert message in str(excinfo.value)
+E       AssertionError: assert 'Pre-Prompt Hook script failed' in 'Hook script failed (exit status: 1)'
+E        +  where 'Hook script failed (exit status: 1)' = str(FailedHookException('Hook script failed (exit status: 1)'))
+E        +    where FailedHookException('Hook script failed (exit status: 1)') = <ExceptionInfo FailedHookException('Hook script failed (exit status: 1)') tblen=5>.value
+
+tests/test_pre_prompt_hooks.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail - AssertionError: assert 'Pre-Prompt Hook script failed' in 'Hook script failed (exit status: 1)'
+ +  where 'Hook script failed (exit status: 1)' = str(FailedHookException('Hook script failed (exit status: 1)'))
+ +    where FailedHookException('Hook script failed (exit status: 1)') = <ExceptionInfo FailedHookException('Hook script failed (exit status: 1)') tblen=5>.value
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.47s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+The baseline failure lines up with the issue report: hook failures now surface a generic message, and the cache refusal path already looks like it raises a library exception directly. I’m reading the implementation around those paths and the Rich-backed prompt helpers now.
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py (lines 1-520)
+
+<details>
+<summary>445 lines</summary>
+
+```
+1. """Functions for prompting the user for project info."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import re
+8. from collections import OrderedDict
+9. from collections.abc import Iterator
+10. from itertools import starmap
+11. from pathlib import Path
+12. from typing import TYPE_CHECKING, Any, TypeAlias
+13. 
+14. from jinja2.exceptions import UndefinedError
+15. from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+16. 
+17. from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
+18. from cookiecutter.utils import create_env_with_context, rmtree
+19. 
+20. if TYPE_CHECKING:
+21.     from jinja2 import Environment
+22. 
+23. 
+24. def read_user_variable(var_name: str, default_value, prompts=None, prefix: str = ""):
+25.     """Prompt user for variable and return the entered value or given default.
+26. 
+27.     :param str var_name: Variable of the context to query the user
+28.     :param default_value: Value that will be returned if no input happens
+29.     """
+30.     question = (
+31.         prompts[var_name]
+32.         if prompts and var_name in prompts and prompts[var_name]
+33.         else var_name
+34.     )
+35. 
+36.     while True:
+37.         variable = Prompt.ask(f"{prefix}{question}", default=default_value)
+38.         if variable is not None:
+39.             break
+40. 
+41.     return variable
+42. 
+43. 
+44. class YesNoPrompt(Confirm):
+45.     """A prompt that returns a boolean for yes/no questions."""
+46. 
+47.     yes_choices = ["1", "true", "t", "yes", "y", "on"]
+48.     no_choices = ["0", "false", "f", "no", "n", "off"]
+49. 
+50.     def process_response(self, value: str) -> bool:
+51.         """Convert choices to a bool."""
+52.         value = value.strip().lower()
+53.         if value in self.yes_choices:
+54.             return True
+55.         if value in self.no_choices:
+56.             return False
+57.         raise InvalidResponse(self.validate_error_message)
+58. 
+59. 
+60. def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
+61.     """Prompt the user to reply with 'yes' or 'no' (or equivalent values).
+62. 
+63.     - These input values will be converted to ``True``:
+64.       "1", "true", "t", "yes", "y", "on"
+65.     - These input values will be converted to ``False``:
+66.       "0", "false", "f", "no", "n", "off"
+67. 
+68.     Actual parsing done by :func:`prompt`; Check this function codebase change in
+69.     case of unexpected behaviour.
+70. 
+71.     :param str question: Question to the user
+72.     :param default_value: Value that will be returned if no input happens
+73.     """
+74.     question = (
+75.         prompts[var_name]
+76.         if prompts and var_name in prompts and prompts[var_name]
+77.         else var_name
+78.     )
+79.     return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+80. 
+81. 
+82. def read_repo_password(question: str) -> str:
+83.     """Prompt the user to enter a password.
+84. 
+85.     :param question: Question to the user
+86.     """
+87.     return Prompt.ask(question, password=True)
+88. 
+89. 
+90. def read_user_choice(var_name: str, options: list, prompts=None, prefix: str = ""):
+91.     """Prompt the user to choose from several options for the given variable.
+92. 
+93.     The first item will be returned if no input happens.
+94. 
+95.     :param var_name: Variable as specified in the context
+96.     :param list options: Sequence of options that are available to select from
+97.     :return: Exactly one item of ``options`` that has been chosen by the user
+98.     """
+99.     if not options:
+100.         raise ValueError
+101. 
+102.     choice_map = OrderedDict((f'{i}', value) for i, value in enumerate(options, 1))
+103.     choices = choice_map.keys()
+104. 
+105.     question = f"Select {var_name}"
+106. 
+107.     choice_lines: Iterator[str] = starmap(
+108.         "    [bold magenta]{}[/] - [bold]{}[/]".format, choice_map.items()
+109.     )
+110. 
+111.     # Handle if human-readable prompt is provided
+112.     if prompts and var_name in prompts:
+113.         if isinstance(prompts[var_name], str):
+114.             question = prompts[var_name]
+115.         else:
+116.             if "__prompt__" in prompts[var_name]:
+117.                 question = prompts[var_name]["__prompt__"]
+118.             choice_lines = (
+119.                 f"    [bold magenta]{i}[/] - [bold]{prompts[var_name][p]}[/]"
+120.                 if p in prompts[var_name]
+121.                 else f"    [bold magenta]{i}[/] - [bold]{p}[/]"
+122.                 for i, p in choice_map.items()
+123.             )
+124. 
+125.     prompt = '\n'.join(
+126.         (
+127.             f"{prefix}{question}",
+128.             "\n".join(choice_lines),
+129.             "    Choose from",
+130.         )
+131.     )
+132. 
+133.     user_choice = Prompt.ask(prompt, choices=list(choices), default=next(iter(choices)))
+134.     return choice_map[user_choice]
+135. 
+136. 
+137. DEFAULT_DISPLAY = 'default'
+138. 
+139. 
+140. def process_json(user_value: str):
+141.     """Load user-supplied value as a JSON dict.
+142. 
+143.     :param user_value: User-supplied value to load as a JSON dict
+144.     """
+145.     try:
+146.         user_dict = json.loads(user_value, object_pairs_hook=OrderedDict)
+147.     except Exception as error:
+148.         # Leave it up to click to ask the user again
+149.         msg = 'Unable to decode to JSON.'
+150.         raise InvalidResponse(msg) from error
+151. 
+152.     if not isinstance(user_dict, dict):
+153.         # Leave it up to click to ask the user again
+154.         msg = 'Requires JSON dict.'
+155.         raise InvalidResponse(msg)
+156. 
+157.     return user_dict
+158. 
+159. 
+160. class JsonPrompt(PromptBase[dict]):
+161.     """A prompt that returns a dict from JSON string."""
+162. 
+163.     default = None
+164.     response_type = dict
+165.     validate_error_message = "[prompt.invalid]  Please enter a valid JSON string"
+166. 
+167.     @staticmethod
+168.     def process_response(value: str) -> dict[str, Any]:
+169.         """Convert choices to a dict."""
+170.         return process_json(value)
+171. 
+172. 
+173. def read_user_dict(var_name: str, default_value, prompts=None, prefix: str = ""):
+174.     """Prompt the user to provide a dictionary of data.
+175. 
+176.     :param var_name: Variable as specified in the context
+177.     :param default_value: Value that will be returned if no input is provided
+178.     :return: A Python dictionary to use in the context.
+179.     """
+180.     if not isinstance(default_value, dict):
+181.         raise TypeError
+182. 
+183.     question = (
+184.         prompts[var_name]
+185.         if prompts and var_name in prompts and prompts[var_name]
+186.         else var_name
+187.     )
+188.     return JsonPrompt.ask(
+189.         f"{prefix}{question} [cyan bold]({DEFAULT_DISPLAY})[/]",
+190.         default=default_value,
+191.         show_default=False,
+192.     )
+193. 
+194. 
+195. _Raw: TypeAlias = bool | dict["_Raw", "_Raw"] | list["_Raw"] | str | None
+196. 
+197. 
+198. def render_variable(
+199.     env: Environment,
+200.     raw: _Raw,
+201.     cookiecutter_dict: dict[str, Any],
+202. ) -> str:
+203.     """Render the next variable to be displayed in the user prompt.
+204. 
+205.     Inside the prompting taken from the cookiecutter.json file, this renders
+206.     the next variable. For example, if a project_name is "Peanut Butter
+207.     Cookie", the repo_name could be be rendered with:
+208. 
+209.         `{{ cookiecutter.project_name.replace(" ", "_") }}`.
+210. 
+211.     This is then presented to the user as the default.
+212. 
+213.     :param Environment env: A Jinja2 Environment object.
+214.     :param raw: The next value to be prompted for by the user.
+215.     :param dict cookiecutter_dict: The current context as it's gradually
+216.         being populated with variables.
+217.     :return: The rendered value for the default variable.
+218.     """
+219.     if raw is None or isinstance(raw, bool):
+220.         return raw
+221.     if isinstance(raw, dict):
+222.         return {
+223.             render_variable(env, k, cookiecutter_dict): render_variable(
+224.                 env, v, cookiecutter_dict
+225.             )
+226.             for k, v in raw.items()
+227.         }
+228.     if isinstance(raw, list):
+229.         return [render_variable(env, v, cookiecutter_dict) for v in raw]
+230.     if not isinstance(raw, str):
+231.         raw = str(raw)
+232. 
+233.     template = env.from_string(raw)
+234. 
+235.     return template.render(cookiecutter=cookiecutter_dict)
+236. 
+237. 
+238. def _prompts_from_options(options: dict) -> dict:
+239.     """Process template options and return friendly prompt information."""
+240.     prompts = {"__prompt__": "Select a template"}
+241.     for option_key, option_value in options.items():
+242.         title = str(option_value.get("title", option_key))
+243.         description = option_value.get("description", option_key)
+244.         label = title if title == description else f"{title} ({description})"
+245.         prompts[option_key] = label
+246.     return prompts
+247. 
+248. 
+249. def prompt_choice_for_template(
+250.     key: str, options: dict, no_input: bool
+251. ) -> OrderedDict[str, Any]:
+252.     """Prompt user with a set of options to choose from.
+253. 
+254.     :param no_input: Do not prompt for user input and return the first available option.
+255.     """
+256.     opts = list(options.keys())
+257.     prompts = {"templates": _prompts_from_options(options)}
+258.     return opts[0] if no_input else read_user_choice(key, opts, prompts, "")
+259. 
+260. 
+261. def prompt_choice_for_config(
+262.     cookiecutter_dict: dict[str, Any],
+263.     env: Environment,
+264.     key: str,
+265.     options,
+266.     no_input: bool,
+267.     prompts=None,
+268.     prefix: str = "",
+269. ) -> OrderedDict[str, Any] | str:
+270.     """Prompt user with a set of options to choose from.
+271. 
+272.     :param no_input: Do not prompt for user input and return the first available option.
+273.     """
+274.     rendered_options = [render_variable(env, raw, cookiecutter_dict) for raw in options]
+275.     if no_input:
+276.         if not rendered_options:
+277.             msg = "The list of choices is empty"
+278.             raise ValueError(msg)
+279.         return rendered_options[0]
+280.     return read_user_choice(key, rendered_options, prompts, prefix)
+281. 
+282. 
+283. def prompt_for_config(
+284.     context: dict[str, Any], no_input: bool = False
+285. ) -> OrderedDict[str, Any]:
+286.     """Prompt user to enter a new config.
+287. 
+288.     :param dict context: Source for field names and sample values.
+289.     :param no_input: Do not prompt for user input and use only values from context.
+290.     """
+291.     cookiecutter_dict = OrderedDict([])
+292.     env = create_env_with_context(context)
+293. 
+294.     # Work on a copy to avoid mutating the caller's context dict
+295.     context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
+296.     prompts = context['cookiecutter'].pop('__prompts__', {})
+297. 
+298.     # First pass: Handle simple and raw variables, plus choices.
+299.     # These must be done first because the dictionaries keys and
+300.     # values might refer to them.
+301.     count = 0
+302.     all_prompts = context['cookiecutter'].items()
+303.     visible_prompts = [k for k, _ in all_prompts if not k.startswith("_")]
+304.     size = len(visible_prompts)
+305.     for key, raw in all_prompts:
+306.         if key.startswith('_') and not key.startswith('__'):
+307.             cookiecutter_dict[key] = raw
+308.             continue
+309.         if key.startswith('__'):
+310.             cookiecutter_dict[key] = render_variable(env, raw, cookiecutter_dict)
+311.             continue
+312. 
+313.         if not isinstance(raw, dict):
+314.             count += 1
+315.             prefix = f"  [dim][{count}/{size}][/] "
+316. 
+317.         try:
+318.             if isinstance(raw, list):
+319.                 # We are dealing with a choice variable
+320.                 val = prompt_choice_for_config(
+321.                     cookiecutter_dict, env, key, raw, no_input, prompts, prefix
+322.                 )
+323.                 cookiecutter_dict[key] = val
+324.             elif isinstance(raw, bool):
+325.                 # We are dealing with a boolean variable
+326.                 if no_input:
+327.                     cookiecutter_dict[key] = render_variable(
+328.                         env, raw, cookiecutter_dict
+329.                     )
+330.                 else:
+331.                     cookiecutter_dict[key] = read_user_yes_no(key, raw, prompts, prefix)
+332.             elif not isinstance(raw, dict):
+333.                 # We are dealing with a regular variable
+334.                 val = render_variable(env, raw, cookiecutter_dict)
+335. 
+336.                 if not no_input:
+337.                     val = read_user_variable(key, val, prompts, prefix)
+338. 
+339.                 cookiecutter_dict[key] = val
+340.         except UndefinedError as err:
+341.             msg = f"Unable to render variable '{key}'"
+342.             raise UndefinedVariableInTemplate(msg, err, context) from err
+343. 
+344.     # Second pass; handle the dictionaries.
+345.     for key, raw in context['cookiecutter'].items():
+346.         # Skip private type dicts not to be rendered.
+347.         if key.startswith('_') and not key.startswith('__'):
+348.             continue
+349. 
+350.         try:
+351.             if isinstance(raw, dict):
+352.                 # We are dealing with a dict variable
+353.                 count += 1
+354.                 prefix = f"  [dim][{count}/{size}][/] "
+355.                 val = render_variable(env, raw, cookiecutter_dict)
+356. 
+357.                 if not no_input and not key.startswith('__'):
+358.                     val = read_user_dict(key, val, prompts, prefix)
+359. 
+360.                 cookiecutter_dict[key] = val
+361.         except UndefinedError as err:
+362.             msg = f"Unable to render variable '{key}'"
+363.             raise UndefinedVariableInTemplate(msg, err, context) from err
+364. 
+365.     return cookiecutter_dict
+366. 
+367. 
+368. def choose_nested_template(
+369.     context: dict[str, Any], repo_dir: Path | str, no_input: bool = False
+370. ) -> str:
+371.     """Prompt user to select the nested template to use.
+372. 
+373.     :param context: Source for field names and sample values.
+374.     :param repo_dir: Repository directory.
+375.     :param no_input: Do not prompt for user input and use only values from context.
+376.     :returns: Path to the selected template.
+377.     """
+378.     cookiecutter_dict: OrderedDict[str, Any] = OrderedDict([])
+379.     env = create_env_with_context(context)
+380.     prefix = ""
+381. 
+382.     # Work on a copy to avoid mutating the caller's context dict
+383.     context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
+384.     prompts = context['cookiecutter'].pop('__prompts__', {})
+385.     key = "templates"
+386.     config = context['cookiecutter'].get(key, {})
+387.     if config:
+388.         # Pass
+389.         val = prompt_choice_for_template(key, config, no_input)
+390.         template = config[val]["path"]
+391.     else:
+392.         # Old style
+393.         key = "template"
+394.         config = context['cookiecutter'].get(key, [])
+395.         val = prompt_choice_for_config(
+396.             cookiecutter_dict, env, key, config, no_input, prompts, prefix
+397.         )
+398.         template = re.search(r'\((.+)\)', val).group(1)
+399. 
+400.     template = Path(template) if template else None
+401.     if not (template and not template.is_absolute()):
+402.         msg = "Illegal template path"
+403.         raise ValueError(msg)
+404. 
+405.     repo_dir = Path(repo_dir).resolve()
+406.     template_path = (repo_dir / template).resolve()
+407.     # Return path as string
+408.     return f"{template_path}"
+409. 
+410. 
+411. def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+412.     """
+413.     Ask user if it's okay to delete the previously-downloaded file/directory.
+414. 
+415.     If yes, delete it. If no, checks to see if the old version should be
+416.     reused. If yes, it's reused; otherwise, Cookiecutter exits.
+417. 
+418.     :param path: Previously downloaded zipfile.
+419.     :param no_input: Suppress prompt to delete repo and just delete it.
+420.     :return: True if the content was deleted
+421.     """
+422.     # Suppress prompt if called via API
+423.     if no_input:
+424.         ok_to_delete = True
+425.     else:
+426.         question = (
+427.             f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+428.         )
+429. 
+430.         ok_to_delete = read_user_yes_no(question, 'yes')
+431. 
+432.     if ok_to_delete:
+433.         if os.path.isdir(path):
+434.             rmtree(path)
+435.         else:
+436.             os.remove(path)
+437.         return True
+438.     ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+439. 
+440.     if ok_to_reuse:
+441.         return False
+442. 
+443.     msg = "User declined to delete or reuse the existing repository."
+444.     raise RepositoryRefused(msg)
+445.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py (lines 1-320)
+
+<details>
+<summary>202 lines</summary>
+
+```
+1. """Functions for discovering and executing various cookiecutter hooks."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import errno
+6. import logging
+7. import os
+8. import subprocess
+9. import sys
+10. import tempfile
+11. from pathlib import Path
+12. from typing import Any
+13. 
+14. from jinja2.exceptions import UndefinedError
+15. 
+16. from cookiecutter import utils
+17. from cookiecutter.exceptions import FailedHookException
+18. from cookiecutter.utils import (
+19.     create_env_with_context,
+20.     create_tmp_repo_dir,
+21.     rmtree,
+22.     work_in,
+23. )
+24. 
+25. logger = logging.getLogger(__name__)
+26. 
+27. _HOOKS = [
+28.     'pre_prompt',
+29.     'pre_gen_project',
+30.     'post_gen_project',
+31. ]
+32. EXIT_SUCCESS = 0
+33. 
+34. 
+35. def valid_hook(hook_file: str, hook_name: str) -> bool:
+36.     """Determine if a hook file is valid.
+37. 
+38.     :param hook_file: The hook file to consider for validity
+39.     :param hook_name: The hook to find
+40.     :return: The hook file validity
+41.     """
+42.     filename = os.path.basename(hook_file)
+43.     basename = os.path.splitext(filename)[0]
+44.     matching_hook = basename == hook_name
+45.     supported_hook = basename in _HOOKS
+46.     backup_file = filename.endswith('~')
+47. 
+48.     return matching_hook and supported_hook and not backup_file
+49. 
+50. 
+51. def find_hook(hook_name: str, hooks_dir: str = 'hooks') -> list[str] | None:
+52.     """Return a dict of all hook scripts provided.
+53. 
+54.     Must be called with the project template as the current working directory.
+55.     Dict's key will be the hook/script's name, without extension, while values
+56.     will be the absolute path to the script. Missing scripts will not be
+57.     included in the returned dict.
+58. 
+59.     :param hook_name: The hook to find
+60.     :param hooks_dir: The hook directory in the template
+61.     :return: The absolute path to the hook script or None
+62.     """
+63.     logger.debug('hooks_dir is %s', os.path.abspath(hooks_dir))
+64. 
+65.     if not os.path.isdir(hooks_dir):
+66.         logger.debug('No hooks/dir in template_dir')
+67.         return None
+68. 
+69.     scripts = [
+70.         os.path.abspath(os.path.join(hooks_dir, hook_file))
+71.         for hook_file in os.listdir(hooks_dir)
+72.         if valid_hook(hook_file, hook_name)
+73.     ]
+74. 
+75.     if len(scripts) == 0:
+76.         return None
+77.     return scripts
+78. 
+79. 
+80. def run_script(script_path: str, cwd: Path | str = '.') -> None:
+81.     """Execute a script from a working directory.
+82. 
+83.     :param script_path: Absolute path to the script to run.
+84.     :param cwd: The directory to run the script from.
+85.     """
+86.     run_thru_shell = sys.platform.startswith('win')
+87.     if script_path.endswith('.py'):
+88.         script_command = [sys.executable, script_path]
+89.     else:
+90.         script_command = [script_path]
+91. 
+92.     utils.make_executable(script_path)
+93. 
+94.     try:
+95.         proc = subprocess.Popen(script_command, shell=run_thru_shell, cwd=cwd)  # nosec
+96.         exit_status = proc.wait()
+97.         if exit_status != EXIT_SUCCESS:
+98.             msg = f'Hook script failed (exit status: {exit_status})'
+99.             raise FailedHookException(msg)
+100.     except OSError as err:
+101.         if err.errno == errno.ENOEXEC:
+102.             msg = 'Hook script failed, might be an empty file or missing a shebang'
+103.             raise FailedHookException(msg) from err
+104.         msg = f'Hook script failed (error: {err})'
+105.         raise FailedHookException(msg) from err
+106. 
+107. 
+108. def run_script_with_context(
+109.     script_path: Path | str, cwd: Path | str, context: dict[str, Any]
+110. ) -> None:
+111.     """Execute a script after rendering it with Jinja.
+112. 
+113.     :param script_path: Absolute path to the script to run.
+114.     :param cwd: The directory to run the script from.
+115.     :param context: Cookiecutter project template context.
+116.     """
+117.     _, extension = os.path.splitext(script_path)
+118. 
+119.     contents = Path(script_path).read_text(encoding='utf-8')
+120. 
+121.     with tempfile.NamedTemporaryFile(delete=False, mode='wb', suffix=extension) as temp:
+122.         env = create_env_with_context(context)
+123.         template = env.from_string(contents)
+124.         output = template.render(**context)
+125.         temp.write(output.encode('utf-8'))
+126. 
+127.     run_script(temp.name, cwd)
+128. 
+129. 
+130. def run_hook(hook_name: str, project_dir: Path | str, context: dict[str, Any]) -> None:
+131.     """
+132.     Try to find and execute a hook from the specified project directory.
+133. 
+134.     :param hook_name: The hook to execute.
+135.     :param project_dir: The directory to execute the script from.
+136.     :param context: Cookiecutter project context.
+137.     """
+138.     scripts = find_hook(hook_name)
+139.     if not scripts:
+140.         logger.debug('No %s hook found', hook_name)
+141.         return
+142.     logger.debug('Running hook %s', hook_name)
+143.     for script in scripts:
+144.         run_script_with_context(script, project_dir, context)
+145. 
+146. 
+147. def run_hook_from_repo_dir(
+148.     repo_dir: Path | str,
+149.     hook_name: str,
+150.     project_dir: Path | str,
+151.     context: dict[str, Any],
+152.     delete_project_on_failure: bool,
+153. ) -> None:
+154.     """Run hook from repo directory, clean project directory if hook fails.
+155. 
+156.     :param repo_dir: Project template input directory.
+157.     :param hook_name: The hook to execute.
+158.     :param project_dir: The directory to execute the script from.
+159.     :param context: Cookiecutter project context.
+160.     :param delete_project_on_failure: Delete the project directory on hook
+161.         failure?
+162.     """
+163.     with work_in(repo_dir):
+164.         try:
+165.             run_hook(hook_name, project_dir, context)
+166.         except (
+167.             FailedHookException,
+168.             UndefinedError,
+169.         ):
+170.             if delete_project_on_failure:
+171.                 rmtree(project_dir)
+172.             logger.exception(
+173.                 "Stopping generation because %s hook "
+174.                 "script didn't exit successfully",
+175.                 hook_name,
+176.             )
+177.             raise
+178. 
+179. 
+180. def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
+181.     """Run pre_prompt hook from repo directory.
+182. 
+183.     Uses the same execution path as pre/post-generation hooks (including Jinja
+184.     rendering of the script) with an empty context, so hook authors get
+185.     consistent capabilities and error semantics across all hook phases.
+186. 
+187.     :param repo_dir: Project template input directory.
+188.     """
+189.     # Check if we have a valid pre_prompt script
+190.     with work_in(repo_dir):
+191.         scripts = find_hook('pre_prompt')
+192.         if not scripts:
+193.             return repo_dir
+194. 
+195.     # Create a temporary directory
+196.     repo_dir = create_tmp_repo_dir(repo_dir)
+197.     # Run using the same path as other hooks (run_hook -> run_script_with_context)
+198.     empty_context: dict[str, Any] = {}
+199.     with work_in(repo_dir):
+200.         run_hook('pre_prompt', str(repo_dir), empty_context)
+201.     return repo_dir
+202.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py (lines 1-320)
+
+<details>
+<summary>259 lines</summary>
+
+```
+1. """Main `cookiecutter` CLI."""
+2. 
+3. from __future__ import annotations
+4. 
+5. import json
+6. import os
+7. import sys
+8. from collections import OrderedDict
+9. from typing import TYPE_CHECKING, Any
+10. 
+11. if TYPE_CHECKING:
+12.     from collections.abc import Iterable
+13.     from typing import Literal
+14. 
+15.     from click import Context, Parameter
+16. 
+17. 
+18. import click
+19. 
+20. from cookiecutter import __version__
+21. from cookiecutter.config import get_user_config
+22. from cookiecutter.exceptions import (
+23.     ContextDecodingException,
+24.     EmptyDirNameException,
+25.     FailedHookException,
+26.     InvalidModeException,
+27.     InvalidZipRepository,
+28.     OutputDirExistsException,
+29.     RepositoryCloneFailed,
+30.     RepositoryNotFound,
+31.     UndefinedVariableInTemplate,
+32.     UnknownExtension,
+33. )
+34. from cookiecutter.log import configure_logger
+35. from cookiecutter.main import cookiecutter
+36. 
+37. 
+38. def version_msg() -> str:
+39.     """Return the Cookiecutter version, location and Python powering it."""
+40.     python_version = sys.version
+41.     location = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+42.     return f"Cookiecutter {__version__} from {location} (Python {python_version})"
+43. 
+44. 
+45. def validate_extra_context(
+46.     _ctx: Context, _param: Parameter, value: Iterable[str]
+47. ) -> OrderedDict[str, str] | None:
+48.     """Validate extra context."""
+49.     for string in value:
+50.         if '=' not in string:
+51.             msg = (
+52.                 f"EXTRA_CONTEXT should contain items of the form key=value; "
+53.                 f"'{string}' doesn't match that form"
+54.             )
+55.             raise click.BadParameter(msg)
+56. 
+57.     # Convert tuple -- e.g.: ('program_name=foobar', 'startsecs=66')
+58.     # to dict -- e.g.: {'program_name': 'foobar', 'startsecs': '66'}
+59.     return OrderedDict(s.split('=', 1) for s in value) or None
+60. 
+61. 
+62. def list_installed_templates(
+63.     default_config: bool | dict[str, Any], passed_config_file: str | None
+64. ) -> None:
+65.     """List installed (locally cloned) templates. Use cookiecutter --list-installed."""
+66.     config = get_user_config(passed_config_file, default_config)
+67.     cookiecutter_folder: str = config['cookiecutters_dir']
+68.     if not os.path.exists(cookiecutter_folder):
+69.         click.echo(
+70.             f"Error: Cannot list installed templates. "
+71.             f"Folder does not exist: {cookiecutter_folder}"
+72.         )
+73.         sys.exit(-1)
+74. 
+75.     template_names = [
+76.         folder
+77.         for folder in os.listdir(cookiecutter_folder)
+78.         if os.path.exists(
+79.             os.path.join(cookiecutter_folder, folder, 'cookiecutter.json')
+80.         )
+81.     ]
+82.     click.echo(f'{len(template_names)} installed templates: ')
+83.     for name in template_names:
+84.         click.echo(f' * {name}')
+85. 
+86. 
+87. @click.command(context_settings={"help_option_names": ['-h', '--help']})
+88. @click.version_option(__version__, '-V', '--version', message=version_msg())
+89. @click.argument('template', required=False)
+90. @click.argument('extra_context', nargs=-1, callback=validate_extra_context)
+91. @click.option(
+92.     '--no-input',
+93.     is_flag=True,
+94.     help='Do not prompt for parameters and only use cookiecutter.json file content. '
+95.     'Defaults to deleting any cached resources and redownloading them. '
+96.     'Cannot be combined with the --replay flag.',
+97. )
+98. @click.option(
+99.     '-c',
+100.     '--checkout',
+101.     help='branch, tag or commit to checkout after git clone',
+102. )
+103. @click.option(
+104.     '--directory',
+105.     help='Directory within repo that holds cookiecutter.json file '
+106.     'for advanced repositories with multi templates in it',
+107. )
+108. @click.option(
+109.     '-v', '--verbose', is_flag=True, help='Print debug information', default=False
+110. )
+111. @click.option(
+112.     '--replay',
+113.     is_flag=True,
+114.     help='Do not prompt for parameters and only use information entered previously. '
+115.     'Cannot be combined with the --no-input flag or with extra configuration passed.',
+116. )
+117. @click.option(
+118.     '--replay-file',
+119.     type=click.Path(),
+120.     default=None,
+121.     help='Use this file for replay instead of the default.',
+122. )
+123. @click.option(
+124.     '-f',
+125.     '--overwrite-if-exists',
+126.     is_flag=True,
+127.     help='Overwrite the contents of the output directory if it already exists',
+128. )
+129. @click.option(
+130.     '-s',
+131.     '--skip-if-file-exists',
+132.     is_flag=True,
+133.     help='Skip the files in the corresponding directories if they already exist',
+134.     default=False,
+135. )
+136. @click.option(
+137.     '-o',
+138.     '--output-dir',
+139.     default='.',
+140.     type=click.Path(),
+141.     help='Where to output the generated project dir into',
+142. )
+143. @click.option(
+144.     '--config-file', type=click.Path(), default=None, help='User configuration file'
+145. )
+146. @click.option(
+147.     '--default-config',
+148.     is_flag=True,
+149.     help='Do not load a config file. Use the defaults instead',
+150. )
+151. @click.option(
+152.     '--debug-file',
+153.     type=click.Path(),
+154.     default=None,
+155.     help='File to be used as a stream for DEBUG logging',
+156. )
+157. @click.option(
+158.     '--accept-hooks',
+159.     type=click.Choice(['yes', 'ask', 'no']),
+160.     default='yes',
+161.     help='Accept pre/post hooks',
+162. )
+163. @click.option(
+164.     '-l', '--list-installed', is_flag=True, help='List currently installed templates.'
+165. )
+166. @click.option(
+167.     '--keep-project-on-failure',
+168.     is_flag=True,
+169.     help='Do not delete project folder on failure',
+170. )
+171. def main(
+172.     template: str,
+173.     extra_context: dict[str, Any],
+174.     no_input: bool,
+175.     checkout: str,
+176.     verbose: bool,
+177.     replay: bool | str,
+178.     overwrite_if_exists: bool,
+179.     output_dir: str,
+180.     config_file: str | None,
+181.     default_config: bool,
+182.     debug_file: str | None,
+183.     directory: str,
+184.     skip_if_file_exists: bool,
+185.     accept_hooks: Literal['yes', 'ask', 'no'],
+186.     replay_file: str | None,
+187.     list_installed: bool,
+188.     keep_project_on_failure: bool,
+189. ) -> None:
+190.     """Create a project from a Cookiecutter project template (TEMPLATE).
+191. 
+192.     Cookiecutter is free and open source software, developed and managed by
+193.     volunteers. If you would like to help out or fund the project, please get
+194.     in touch at https://github.com/cookiecutter/cookiecutter.
+195.     """
+196.     # Commands that should work without arguments
+197.     if list_installed:
+198.         list_installed_templates(default_config, config_file)
+199.         sys.exit(0)
+200. 
+201.     # Raising usage, after all commands that should work without args.
+202.     if not template or template.lower() == 'help':
+203.         click.echo(click.get_current_context().get_help())
+204.         sys.exit(0)
+205. 
+206.     configure_logger(stream_level='DEBUG' if verbose else 'INFO', debug_file=debug_file)
+207. 
+208.     # If needed, prompt the user to ask whether or not they want to execute
+209.     # the pre/post hooks.
+210.     if accept_hooks == "ask":
+211.         _accept_hooks = click.confirm("Do you want to execute hooks?")
+212.     else:
+213.         _accept_hooks = accept_hooks == "yes"
+214. 
+215.     if replay_file:
+216.         replay = replay_file
+217. 
+218.     try:
+219.         cookiecutter(
+220.             template,
+221.             checkout,
+222.             no_input,
+223.             extra_context=extra_context,
+224.             replay=replay,
+225.             overwrite_if_exists=overwrite_if_exists,
+226.             output_dir=output_dir,
+227.             config_file=config_file,
+228.             default_config=default_config,
+229.             password=os.environ.get('COOKIECUTTER_REPO_PASSWORD'),
+230.             directory=directory,
+231.             skip_if_file_exists=skip_if_file_exists,
+232.             accept_hooks=_accept_hooks,
+233.             keep_project_on_failure=keep_project_on_failure,
+234.         )
+235.     except (
+236.         ContextDecodingException,
+237.         OutputDirExistsException,
+238.         EmptyDirNameException,
+239.         InvalidModeException,
+240.         FailedHookException,
+241.         UnknownExtension,
+242.         InvalidZipRepository,
+243.         RepositoryNotFound,
+244.         RepositoryCloneFailed,
+245.     ) as e:
+246.         click.echo(e)
+247.         sys.exit(1)
+248.     except UndefinedVariableInTemplate as undefined_err:
+249.         click.echo(f'{undefined_err.message}')
+250.         click.echo(f'Error message: {undefined_err.error.message}')
+251. 
+252.         context_str = json.dumps(undefined_err.context, indent=4, sort_keys=True)
+253.         click.echo(f'Context: {context_str}')
+254.         sys.exit(1)
+255. 
+256. 
+257. if __name__ == "__main__":
+258.     main()
+259.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py (lines 1-260)
+
+<details>
+<summary>190 lines</summary>
+
+```
+1. """All exceptions used in the Cookiecutter code base are defined here."""
+2. 
+3. from __future__ import annotations
+4. 
+5. from typing import TYPE_CHECKING, Any
+6. 
+7. if TYPE_CHECKING:
+8.     from jinja2 import TemplateError
+9. 
+10. 
+11. class CookiecutterException(Exception):
+12.     """
+13.     Base exception class.
+14. 
+15.     All Cookiecutter-specific exceptions should subclass this class.
+16.     """
+17. 
+18. 
+19. class NonTemplatedInputDirException(CookiecutterException):
+20.     """
+21.     Exception for when a project's input dir is not templated.
+22. 
+23.     The name of the input directory should always contain a string that is
+24.     rendered to something else, so that input_dir != output_dir.
+25.     """
+26. 
+27. 
+28. class UnknownTemplateDirException(CookiecutterException):
+29.     """
+30.     Exception for ambiguous project template directory.
+31. 
+32.     Raised when Cookiecutter cannot determine which directory is the project
+33.     template, e.g. more than one dir appears to be a template dir.
+34.     """
+35. 
+36.     # unused locally
+37. 
+38. 
+39. class MissingProjectDir(CookiecutterException):
+40.     """
+41.     Exception for missing generated project directory.
+42. 
+43.     Raised during cleanup when remove_repo() can't find a generated project
+44.     directory inside of a repo.
+45.     """
+46. 
+47.     # unused locally
+48. 
+49. 
+50. class ConfigDoesNotExistException(CookiecutterException):
+51.     """
+52.     Exception for missing config file.
+53. 
+54.     Raised when get_config() is passed a path to a config file, but no file
+55.     is found at that path.
+56.     """
+57. 
+58. 
+59. class InvalidConfiguration(CookiecutterException):
+60.     """
+61.     Exception for invalid configuration file.
+62. 
+63.     Raised if the global configuration file is not valid YAML or is
+64.     badly constructed.
+65.     """
+66. 
+67. 
+68. class UnknownRepoType(CookiecutterException):
+69.     """
+70.     Exception for unknown repo types.
+71. 
+72.     Raised if a repo's type cannot be determined.
+73.     """
+74. 
+75. 
+76. class VCSNotInstalled(CookiecutterException):
+77.     """
+78.     Exception when version control is unavailable.
+79. 
+80.     Raised if the version control system (git or hg) is not installed.
+81.     """
+82. 
+83. 
+84. class ContextDecodingException(CookiecutterException):
+85.     """
+86.     Exception for failed JSON decoding.
+87. 
+88.     Raised when a project's JSON context file can not be decoded.
+89.     """
+90. 
+91. 
+92. class OutputDirExistsException(CookiecutterException):
+93.     """
+94.     Exception for existing output directory.
+95. 
+96.     Raised when the output directory of the project exists already.
+97.     """
+98. 
+99. 
+100. class EmptyDirNameException(CookiecutterException):
+101.     """
+102.     Exception for a empty directory name.
+103. 
+104.     Raised when the directory name provided is empty.
+105.     """
+106. 
+107. 
+108. class InvalidModeException(CookiecutterException):
+109.     """
+110.     Exception for incompatible modes.
+111. 
+112.     Raised when cookiecutter is called with both `no_input==True` and
+113.     `replay==True` at the same time.
+114.     """
+115. 
+116. 
+117. class FailedHookException(CookiecutterException):
+118.     """
+119.     Exception for hook failures.
+120. 
+121.     Raised when a hook script fails.
+122.     """
+123. 
+124. 
+125. class UndefinedVariableInTemplate(CookiecutterException):
+126.     """
+127.     Exception for out-of-scope variables.
+128. 
+129.     Raised when a template uses a variable which is not defined in the
+130.     context.
+131.     """
+132. 
+133.     def __init__(
+134.         self, message: str, error: TemplateError, context: dict[str, Any]
+135.     ) -> None:
+136.         """Exception for out-of-scope variables."""
+137.         self.message = message
+138.         self.error = error
+139.         self.context = context
+140. 
+141.     def __str__(self) -> str:
+142.         """Text representation of UndefinedVariableInTemplate."""
+143.         return (
+144.             f"{self.message}. "
+145.             f"Error message: {self.error.message}. "
+146.             f"Context: {self.context}"
+147.         )
+148. 
+149. 
+150. class UnknownExtension(CookiecutterException):
+151.     """
+152.     Exception for un-importable extension.
+153. 
+154.     Raised when an environment is unable to import a required extension.
+155.     """
+156. 
+157. 
+158. class RepositoryNotFound(CookiecutterException):
+159.     """
+160.     Exception for missing repo.
+161. 
+162.     Raised when the specified cookiecutter repository doesn't exist.
+163.     """
+164. 
+165. 
+166. class RepositoryCloneFailed(CookiecutterException):
+167.     """
+168.     Exception for un-cloneable repo.
+169. 
+170.     Raised when a cookiecutter template can't be cloned.
+171.     """
+172. 
+173. 
+174. class InvalidZipRepository(CookiecutterException):
+175.     """
+176.     Exception for bad zip repo.
+177. 
+178.     Raised when the specified cookiecutter repository isn't a valid
+179.     Zip archive.
+180.     """
+181. 
+182. 
+183. class RepositoryRefused(CookiecutterException):
+184.     """
+185.     Exception for refused repository re-download.
+186. 
+187.     Raised when the user declines to delete and re-download or reuse
+188.     an existing cached repository.
+189.     """
+190.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+I found two concrete regressions already: the CLI doesn’t treat `RepositoryRefused` like the other user-facing exits, and hook execution now discards the failing script’s stderr/stdout message. I’m checking whether the prompt weirdness is the same Rich prompt path or needs a second fix.
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `rg`
+
+**RepositoryRefused|sys\.exit\(|FailedHookException\(|run_script\(|Prompt\.ask\(|Confirm\.ask\(|__prompts__**
+
+"RepositoryRefused|sys\.exit\(|FailedHookException\(|run_script\(|Prompt\.ask\(|Confirm\.ask\(|__prompts__" in *.py (cookiecutter)
+
+<details>
+<summary>21 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:80:def run_script(script_path: str, cwd: Path | str = '.') -> None:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:99:            raise FailedHookException(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:103:            raise FailedHookException(msg) from err
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:105:        raise FailedHookException(msg) from err
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:127:    run_script(temp.name, cwd)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:73:        sys.exit(-1)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:199:        sys.exit(0)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:204:        sys.exit(0)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:247:        sys.exit(1)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/cli.py:254:        sys.exit(1)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:17:from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:37:        variable = Prompt.ask(f"{prefix}{question}", default=default_value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:79:    return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:87:    return Prompt.ask(question, password=True)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:133:    user_choice = Prompt.ask(prompt, choices=list(choices), default=next(iter(choices)))
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:188:    return JsonPrompt.ask(
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:296:    prompts = context['cookiecutter'].pop('__prompts__', {})
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:384:    prompts = context['cookiecutter'].pop('__prompts__', {})
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:444:    raise RepositoryRefused(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:117:class FailedHookException(CookiecutterException):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:183:class RepositoryRefused(CookiecutterException):
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/main.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/main.py (lines 1-220)
+
+<details>
+<summary>216 lines</summary>
+
+```
+1. """
+2. Main entry point for the `cookiecutter` command.
+3. 
+4. The code in this module is also a good example of how to use Cookiecutter as a
+5. library rather than a script.
+6. """
+7. 
+8. from __future__ import annotations
+9. 
+10. import logging
+11. import os
+12. import sys
+13. from copy import copy
+14. from pathlib import Path
+15. from typing import Any
+16. 
+17. from cookiecutter.config import get_user_config
+18. from cookiecutter.exceptions import InvalidModeException
+19. from cookiecutter.generate import generate_context, generate_files
+20. from cookiecutter.hooks import run_pre_prompt_hook
+21. from cookiecutter.prompt import choose_nested_template, prompt_for_config
+22. from cookiecutter.replay import dump, load
+23. from cookiecutter.repository import determine_repo_dir
+24. from cookiecutter.utils import rmtree
+25. 
+26. logger = logging.getLogger(__name__)
+27. 
+28. 
+29. def cookiecutter(
+30.     template: str,
+31.     checkout: str | None = None,
+32.     no_input: bool = False,
+33.     extra_context: dict[str, Any] | None = None,
+34.     replay: bool | str | None = None,
+35.     overwrite_if_exists: bool = False,
+36.     output_dir: str = '.',
+37.     config_file: str | None = None,
+38.     default_config: bool | dict[str, Any] = False,
+39.     password: str | None = None,
+40.     directory: str | None = None,
+41.     skip_if_file_exists: bool = False,
+42.     accept_hooks: bool = True,
+43.     keep_project_on_failure: bool = False,
+44. ) -> str:
+45.     """
+46.     Run Cookiecutter just as if using it from the command line.
+47. 
+48.     :param template: A directory containing a project template directory,
+49.         or a URL to a git repository.
+50.     :param checkout: The branch, tag or commit ID to checkout after clone.
+51.     :param no_input: Do not prompt for user input.
+52.         Use default values for template parameters taken from `cookiecutter.json`, user
+53.         config and `extra_dict`. Force a refresh of cached resources.
+54.     :param extra_context: A dictionary of context that overrides default
+55.         and user configuration.
+56.     :param replay: Do not prompt for input, instead read from saved json. If
+57.         ``True`` read from the ``replay_dir``.
+58.         if it exists
+59.     :param overwrite_if_exists: Overwrite the contents of the output directory
+60.         if it exists.
+61.     :param output_dir: Where to output the generated project dir into.
+62.     :param config_file: User configuration file path.
+63.     :param default_config: Use default values rather than a config file.
+64.         If a dict is provided, merge it with the default config values.
+65.     :param password: The password to use when extracting the repository.
+66.     :param directory: Relative path to a cookiecutter template in a repository.
+67.     :param skip_if_file_exists: Skip the files in the corresponding directories
+68.         if they already exist.
+69.     :param accept_hooks: Accept pre and post hooks if set to `True`.
+70.     :param keep_project_on_failure: If `True` keep generated project directory even when
+71.         generation fails
+72.     """
+73.     if replay and ((no_input is not False) or (extra_context is not None)):
+74.         err_msg = (
+75.             "You can not use both replay and no_input or extra_context "
+76.             "at the same time."
+77.         )
+78.         raise InvalidModeException(err_msg)
+79. 
+80.     config_dict = get_user_config(
+81.         config_file=config_file,
+82.         default_config=default_config,
+83.     )
+84.     base_repo_dir, cleanup_base_repo_dir = determine_repo_dir(
+85.         template=template,
+86.         abbreviations=config_dict['abbreviations'],
+87.         clone_to_dir=config_dict['cookiecutters_dir'],
+88.         checkout=checkout,
+89.         no_input=no_input,
+90.         password=password,
+91.         directory=directory,
+92.     )
+93.     repo_dir, cleanup = base_repo_dir, cleanup_base_repo_dir
+94.     # Run pre_prompt hook
+95.     repo_dir = str(run_pre_prompt_hook(base_repo_dir)) if accept_hooks else repo_dir
+96.     # If the pre-prompt hook created a temporary copy, that copy needs cleanup too
+97.     if repo_dir != base_repo_dir:
+98.         cleanup = True
+99. 
+100.     import_patch = _patch_import_path_for_repo(repo_dir)
+101.     template_name = os.path.basename(os.path.abspath(repo_dir))
+102.     if replay:
+103.         with import_patch:
+104.             if isinstance(replay, bool):
+105.                 context_from_replayfile = load(config_dict['replay_dir'], template_name)
+106.             else:
+107.                 path, template_name = os.path.split(os.path.splitext(replay)[0])
+108.                 context_from_replayfile = load(path, template_name)
+109. 
+110.     context_file = os.path.join(repo_dir, 'cookiecutter.json')
+111.     logger.debug('context_file is %s', context_file)
+112. 
+113.     if replay:
+114.         context = generate_context(
+115.             context_file=context_file,
+116.             default_context=config_dict['default_context'],
+117.             extra_context=None,
+118.         )
+119.         logger.debug('replayfile context: %s', context_from_replayfile)
+120.         items_for_prompting = {
+121.             k: v
+122.             for k, v in context['cookiecutter'].items()
+123.             if k not in context_from_replayfile['cookiecutter']
+124.         }
+125.         context_for_prompting = {}
+126.         context_for_prompting['cookiecutter'] = items_for_prompting
+127.         context = context_from_replayfile
+128.         logger.debug('prompting context: %s', context_for_prompting)
+129.     else:
+130.         context = generate_context(
+131.             context_file=context_file,
+132.             default_context=config_dict['default_context'],
+133.             extra_context=extra_context,
+134.         )
+135.         context_for_prompting = context
+136.     # preserve the original cookiecutter options
+137.     # print(context['cookiecutter'])
+138.     context['_cookiecutter'] = {
+139.         k: v for k, v in context['cookiecutter'].items() if not k.startswith("_")
+140.     }
+141. 
+142.     # prompt the user to manually configure at the command line.
+143.     # except when 'no-input' flag is set
+144. 
+145.     with import_patch:
+146.         if {"template", "templates"} & set(context["cookiecutter"].keys()):
+147.             nested_template = choose_nested_template(context, repo_dir, no_input)
+148.             return cookiecutter(
+149.                 template=nested_template,
+150.                 checkout=checkout,
+151.                 no_input=no_input,
+152.                 extra_context=extra_context,
+153.                 replay=replay,
+154.                 overwrite_if_exists=overwrite_if_exists,
+155.                 output_dir=output_dir,
+156.                 config_file=config_file,
+157.                 default_config=default_config,
+158.                 password=password,
+159.                 directory=directory,
+160.                 skip_if_file_exists=skip_if_file_exists,
+161.                 accept_hooks=accept_hooks,
+162.                 keep_project_on_failure=keep_project_on_failure,
+163.             )
+164.         if context_for_prompting['cookiecutter']:
+165.             context['cookiecutter'].update(
+166.                 prompt_for_config(context_for_prompting, no_input)
+167.             )
+168. 
+169.     logger.debug('context is %s', context)
+170. 
+171.     # include template dir or url in the context dict
+172.     context['cookiecutter']['_template'] = template
+173. 
+174.     # include output+dir in the context dict
+175.     context['cookiecutter']['_output_dir'] = os.path.abspath(output_dir)
+176. 
+177.     # include repo dir or url in the context dict
+178.     context['cookiecutter']['_repo_dir'] = f"{repo_dir}"
+179. 
+180.     # include checkout details in the context dict
+181.     context['cookiecutter']['_checkout'] = checkout
+182. 
+183.     # Create project from local context and project template.
+184.     with import_patch:
+185.         result = generate_files(
+186.             repo_dir=repo_dir,
+187.             context=context,
+188.             overwrite_if_exists=overwrite_if_exists,
+189.             skip_if_file_exists=skip_if_file_exists,
+190.             output_dir=output_dir,
+191.             accept_hooks=accept_hooks,
+192.             keep_project_on_failure=keep_project_on_failure,
+193.         )
+194. 
+195.     # Persist replay after successful generation so failed runs don't leave bad state
+196.     dump(config_dict['replay_dir'], template_name, context)
+197. 
+198.     # Cleanup (if required)
+199.     if cleanup:
+200.         rmtree(repo_dir)
+201.     if cleanup_base_repo_dir and repo_dir != base_repo_dir:
+202.         rmtree(base_repo_dir)
+203.     return result
+204. 
+205. 
+206. class _patch_import_path_for_repo:  # noqa: N801
+207.     def __init__(self, repo_dir: Path | str) -> None:
+208.         self._repo_dir = f"{repo_dir}" if isinstance(repo_dir, Path) else repo_dir
+209. 
+210.     def __enter__(self) -> None:
+211.         self._path = copy(sys.path)
+212.         sys.path.append(self._repo_dir)
+213. 
+214.     def __exit__(self, _type, _value, _traceback):  # type: ignore[no-untyped-def]
+215.         sys.path = self._path
+216.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### 💬 Copilot
+
+I think the prompt regressions are tied to the Rich migration: the yes/no helper is still being fed string defaults like `"yes"`, even though Rich’s confirm prompt is boolean-native. I’m checking every call site before patching that and the exit/error handling together.
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### ✅ `rg`
+
+**read_user_yes_no\(**
+
+"read_user_yes_no\(" in *.py
+
+<details>
+<summary>8 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:60:def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:331:                    cookiecutter_dict[key] = read_user_yes_no(key, raw, prompts, prefix)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:430:        ok_to_delete = read_user_yes_no(question, 'yes')
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:438:    ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_read_user_yes_no.py:20:    assert read_user_yes_no(QUESTION, DEFAULT) == DEFAULT
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_prompt.py:546:    def test_should_invoke_read_user_yes_no(self, mocker, run_as_docker) -> None:
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_prompt.py:754:    `prompt.read_user_yes_no()` should be suppressed.
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_prompt.py:773:    `prompt.read_user_yes_no()` should be suppressed.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 34s</sub>
+
+### ✅ `rg`
+
+**RepositoryRefused**
+
+"RepositoryRefused" in *.py
+
+```
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:17:from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py:444:    raise RepositoryRefused(msg)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/exceptions.py:183:class RepositoryRefused(CookiecutterException):
+```
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### 💬 Copilot
+
+I’ve got a focused patch plan now: restore `SystemExit` on repository refusal, normalize yes/no defaults for Rich, and preserve hook script output in the raised hook exception instead of replacing it with a generic message.
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py\n@@\n-from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused\n+from cookiecutter.exceptions import UndefinedVariableInTemplate\n@@\n def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = \"\"):\n@@\n     question = (\n         prompts[var_name]\n         if prompts and var_name in prompts and prompts[var_name]\n         else var_name\n     )\n+    if isinstance(default_value, str):\n+        default_value = YesNoPrompt().process_response(default_value)\n     return YesNoPrompt.ask(f\"{prefix}{question}\", default=default_value)\n@@\n-    msg = \"User declined to delete or reuse the existing repository.\"\n-    raise RepositoryRefused(msg)\n+    msg = \"User declined to delete or reuse the existing repository.\"\n+    raise SystemExit(msg)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py
+```
+
+
+---
+
+<sub>⏱️ 2m 23s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py\n@@\n def run_script(script_path: str, cwd: Path | str = '.') -> None:\n@@\n     utils.make_executable(script_path)\n \n     try:\n-        proc = subprocess.Popen(script_command, shell=run_thru_shell, cwd=cwd)  # nosec\n-        exit_status = proc.wait()\n+        proc = subprocess.run(  # nosec\n+            script_command,\n+            shell=run_thru_shell,\n+            cwd=cwd,\n+            capture_output=True,\n+            text=True,\n+            check=False,\n+        )\n+        if proc.stdout:\n+            sys.stdout.write(proc.stdout)\n+        if proc.stderr:\n+            sys.stderr.write(proc.stderr)\n+\n+        exit_status = proc.returncode\n         if exit_status != EXIT_SUCCESS:\n-            msg = f'Hook script failed (exit status: {exit_status})'\n+            output = (proc.stderr or proc.stdout).strip()\n+            msg = (\n+                f'{output}\\nHook script failed (exit status: {exit_status})'\n+                if output\n+                else f'Hook script failed (exit status: {exit_status})'\n+            )\n             raise FailedHookException(msg)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py
+```
+
+
+---
+
+<sub>⏱️ 2m 47s</sub>
+
+### 💬 Copilot
+
+The patch is in. I’m running the targeted container tests now to see whether the Rich default normalization clears the prompt cases too, or whether there’s one more prompt-specific incompatibility to tighten up.
+
+---
+
+<sub>⏱️ 2m 47s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py (lines 55-90)
+
+<details>
+<summary>36 lines</summary>
+
+```
+55.         if value in self.no_choices:
+56.             return False
+57.         raise InvalidResponse(self.validate_error_message)
+58. 
+59. 
+60. def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
+61.     """Prompt the user to reply with 'yes' or 'no' (or equivalent values).
+62. 
+63.     - These input values will be converted to ``True``:
+64.       "1", "true", "t", "yes", "y", "on"
+65.     - These input values will be converted to ``False``:
+66.       "0", "false", "f", "no", "n", "off"
+67. 
+68.     Actual parsing done by :func:`prompt`; Check this function codebase change in
+69.     case of unexpected behaviour.
+70. 
+71.     :param str question: Question to the user
+72.     :param default_value: Value that will be returned if no input happens
+73.     """
+74.     question = (
+75.         prompts[var_name]
+76.         if prompts and var_name in prompts and prompts[var_name]
+77.         else var_name
+78.     )
+79.     if isinstance(default_value, str):
+80.         default_value = YesNoPrompt().process_response(default_value)
+81.     return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+82. 
+83. 
+84. def read_repo_password(question: str) -> str:
+85.     """Prompt the user to enter a password.
+86. 
+87.     :param question: Question to the user
+88.     """
+89.     return Prompt.ask(question, password=True)
+90.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 47s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py (lines 80-120)
+
+<details>
+<summary>41 lines</summary>
+
+```
+80. def run_script(script_path: str, cwd: Path | str = '.') -> None:
+81.     """Execute a script from a working directory.
+82. 
+83.     :param script_path: Absolute path to the script to run.
+84.     :param cwd: The directory to run the script from.
+85.     """
+86.     run_thru_shell = sys.platform.startswith('win')
+87.     if script_path.endswith('.py'):
+88.         script_command = [sys.executable, script_path]
+89.     else:
+90.         script_command = [script_path]
+91. 
+92.     utils.make_executable(script_path)
+93. 
+94.     try:
+95.         proc = subprocess.run(  # nosec
+96.             script_command,
+97.             shell=run_thru_shell,
+98.             cwd=cwd,
+99.             capture_output=True,
+100.             text=True,
+101.             check=False,
+102.         )
+103.         if proc.stdout:
+104.             sys.stdout.write(proc.stdout)
+105.         if proc.stderr:
+106.             sys.stderr.write(proc.stderr)
+107. 
+108.         exit_status = proc.returncode
+109.         if exit_status != EXIT_SUCCESS:
+110.             output = (proc.stderr or proc.stdout).strip()
+111.             msg = (
+112.                 f'{output}\nHook script failed (exit status: {exit_status})'
+113.                 if output
+114.                 else f'Hook script failed (exit status: {exit_status})'
+115.             )
+116.             raise FailedHookException(msg)
+117.     except OSError as err:
+118.         if err.errno == errno.ENOEXEC:
+119.             msg = 'Hook script failed, might be an empty file or missing a shebang'
+120.             raise FailedHookException(msg) from err
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 48s</sub>
+
+### ✅ `bash`
+
+**Run targeted tests after patch**
+
+$ docker exec bugbash-aa8e5f0a bash -lc 'cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII\ default\ prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>30 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail FAILED
+
+=================================== FAILURES ===================================
+_____________________ test_run_pre_prompt_python_hook_fail _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77c289a2c370>
+
+    def test_run_pre_prompt_python_hook_fail(monkeypatch) -> None:
+        """Verify pre_prompt.py will fail when a given env var is present."""
+        message = 'Pre-Prompt Hook script failed'
+        with monkeypatch.context() as m:
+            m.setenv('COOKIECUTTER_FAIL_PRE_PROMPT', '1')
+            with pytest.raises(FailedHookException) as excinfo:
+                hooks.run_pre_prompt_hook(repo_dir='tests/test-pyhooks/')
+>       assert message in str(excinfo.value)
+E       AssertionError: assert 'Pre-Prompt Hook script failed' in 'Hook script failed (exit status: 1)'
+E        +  where 'Hook script failed (exit status: 1)' = str(FailedHookException('Hook script failed (exit status: 1)'))
+E        +    where FailedHookException('Hook script failed (exit status: 1)') = <ExceptionInfo FailedHookException('Hook script failed (exit status: 1)') tblen=5>.value
+
+tests/test_pre_prompt_hooks.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail - AssertionError: assert 'Pre-Prompt Hook script failed' in 'Hook script failed (exit status: 1)'
+ +  where 'Hook script failed (exit status: 1)' = str(FailedHookException('Hook script failed (exit status: 1)'))
+ +    where FailedHookException('Hook script failed (exit status: 1)') = <ExceptionInfo FailedHookException('Hook script failed (exit status: 1)') tblen=5>.value
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.40s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 55s</sub>
+
+### 💬 Copilot
+
+The hook script itself apparently isn’t emitting that string anymore, so the remaining mismatch is coming from our own exception text. I’m locating where that older phrasing was expected from the hook runner and aligning the failure message there.
+
+---
+
+<sub>⏱️ 2m 55s</sub>
+
+### ✅ `rg`
+
+**Pre-Prompt Hook script failed|Hook script failed**
+
+"Pre-Prompt Hook script failed|Hook script failed" in *.py
+
+<details>
+<summary>10 matches</summary>
+
+```
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:112:                f'{output}\nHook script failed (exit status: {exit_status})'
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:114:                else f'Hook script failed (exit status: {exit_status})'
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:119:            msg = 'Hook script failed, might be an empty file or missing a shebang'
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py:121:        msg = f'Hook script failed (error: {err})'
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_hooks.py:160:        assert f'Hook script failed (error: {err})' in str(excinfo.value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_hooks.py:172:        assert 'Hook script failed, might be an empty file or missing a shebang' in str(
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_hooks.py:234:            assert 'Hook script failed' in str(excinfo.value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_generate_hooks.py:139:    assert 'Hook script failed' in str(excinfo.value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_generate_hooks.py:169:    assert 'Hook script failed' in str(excinfo.value)
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/tests/test_pre_prompt_hooks.py:36:    message = 'Pre-Prompt Hook script failed'
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 55s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py.**
+
+/tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py (lines 130-230)
+
+<details>
+<summary>90 lines</summary>
+
+```
+130.     :param script_path: Absolute path to the script to run.
+131.     :param cwd: The directory to run the script from.
+132.     :param context: Cookiecutter project template context.
+133.     """
+134.     _, extension = os.path.splitext(script_path)
+135. 
+136.     contents = Path(script_path).read_text(encoding='utf-8')
+137. 
+138.     with tempfile.NamedTemporaryFile(delete=False, mode='wb', suffix=extension) as temp:
+139.         env = create_env_with_context(context)
+140.         template = env.from_string(contents)
+141.         output = template.render(**context)
+142.         temp.write(output.encode('utf-8'))
+143. 
+144.     run_script(temp.name, cwd)
+145. 
+146. 
+147. def run_hook(hook_name: str, project_dir: Path | str, context: dict[str, Any]) -> None:
+148.     """
+149.     Try to find and execute a hook from the specified project directory.
+150. 
+151.     :param hook_name: The hook to execute.
+152.     :param project_dir: The directory to execute the script from.
+153.     :param context: Cookiecutter project context.
+154.     """
+155.     scripts = find_hook(hook_name)
+156.     if not scripts:
+157.         logger.debug('No %s hook found', hook_name)
+158.         return
+159.     logger.debug('Running hook %s', hook_name)
+160.     for script in scripts:
+161.         run_script_with_context(script, project_dir, context)
+162. 
+163. 
+164. def run_hook_from_repo_dir(
+165.     repo_dir: Path | str,
+166.     hook_name: str,
+167.     project_dir: Path | str,
+168.     context: dict[str, Any],
+169.     delete_project_on_failure: bool,
+170. ) -> None:
+171.     """Run hook from repo directory, clean project directory if hook fails.
+172. 
+173.     :param repo_dir: Project template input directory.
+174.     :param hook_name: The hook to execute.
+175.     :param project_dir: The directory to execute the script from.
+176.     :param context: Cookiecutter project context.
+177.     :param delete_project_on_failure: Delete the project directory on hook
+178.         failure?
+179.     """
+180.     with work_in(repo_dir):
+181.         try:
+182.             run_hook(hook_name, project_dir, context)
+183.         except (
+184.             FailedHookException,
+185.             UndefinedError,
+186.         ):
+187.             if delete_project_on_failure:
+188.                 rmtree(project_dir)
+189.             logger.exception(
+190.                 "Stopping generation because %s hook "
+191.                 "script didn't exit successfully",
+192.                 hook_name,
+193.             )
+194.             raise
+195. 
+196. 
+197. def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
+198.     """Run pre_prompt hook from repo directory.
+199. 
+200.     Uses the same execution path as pre/post-generation hooks (including Jinja
+201.     rendering of the script) with an empty context, so hook authors get
+202.     consistent capabilities and error semantics across all hook phases.
+203. 
+204.     :param repo_dir: Project template input directory.
+205.     """
+206.     # Check if we have a valid pre_prompt script
+207.     with work_in(repo_dir):
+208.         scripts = find_hook('pre_prompt')
+209.         if not scripts:
+210.             return repo_dir
+211. 
+212.     # Create a temporary directory
+213.     repo_dir = create_tmp_repo_dir(repo_dir)
+214.     # Run using the same path as other hooks (run_hook -> run_script_with_context)
+215.     empty_context: dict[str, Any] = {}
+216.     with work_in(repo_dir):
+217.         run_hook('pre_prompt', str(repo_dir), empty_context)
+218.     return repo_dir
+219.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 5s</sub>
+
+### 💬 Copilot
+
+That narrows it down: the generic runner message is still fine for normal hooks, but `pre_prompt` had a distinct failure string as part of its API. I’m restoring that prefix at the `pre_prompt` boundary so we don’t perturb the other hook error paths.
+
+---
+
+<sub>⏱️ 3m 5s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py\n@@\n     # Create a temporary directory\n     repo_dir = create_tmp_repo_dir(repo_dir)\n     # Run using the same path as other hooks (run_hook -> run_script_with_context)\n     empty_context: dict[str, Any] = {}\n     with work_in(repo_dir):\n-        run_hook('pre_prompt', str(repo_dir), empty_context)\n+        try:\n+            run_hook('pre_prompt', str(repo_dir), empty_context)\n+        except FailedHookException as error:\n+            msg = f'Pre-Prompt Hook script failed: {error}'\n+            raise FailedHookException(msg) from error\n     return repo_dir\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/hooks.py
+```
+
+
+---
+
+<sub>⏱️ 3m 10s</sub>
+
+### 💬 Copilot
+
+The hook prefix is restored. I’m rerunning the requested container tests to catch any remaining prompt incompatibility after that fix.
+
+---
+
+<sub>⏱️ 3m 12s</sub>
+
+### ✅ `bash`
+
+**Re-run targeted tests after hook fix**
+
+$ docker exec bugbash-aa8e5f0a bash -lc 'cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII\ default\ prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>94 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail PASSED
+tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] FAILED
+
+=================================== FAILURES ===================================
+_ TestPrompt.test_prompt_for_config_with_human_prompts[ASCII default prompt/input] _
+
+self = <tests.test_prompt.TestPrompt object at 0x7e7dd61becb0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e7dd613a650>
+context = {'cookiecutter': {'__prompts__': {'check': 'Checking', 'full_name': 'Name please'}, 'check': ['yes', 'no'], 'full_name': 'Your Name', 'nothing': 'ok'}}
+
+    @pytest.mark.parametrize(
+        'context',
+        [
+            {
+                'cookiecutter': {
+                    'full_name': 'Your Name',
+                    'check': ['yes', 'no'],
+                    'nothing': 'ok',
+                    '__prompts__': {
+                        'full_name': 'Name please',
+                        'check': 'Checking',
+                    },
+                }
+            },
+        ],
+        ids=['ASCII default prompt/input'],
+    )
+    def test_prompt_for_config_with_human_prompts(self, monkeypatch, context) -> None:
+        """Verify call `read_user_variable` on request when human-readable prompts."""
+        monkeypatch.setattr(
+            'cookiecutter.prompt.read_user_variable',
+            lambda _var, default, _prompts, _prefix: default,
+        )
+        monkeypatch.setattr(
+            'cookiecutter.prompt.read_user_yes_no',
+            lambda _var, default, _prompts, _prefix: default,
+        )
+        monkeypatch.setattr(
+            'cookiecutter.prompt.read_user_choice',
+            lambda _var, default, _prompts, _prefix: default,
+        )
+    
+        cookiecutter_dict = prompt.prompt_for_config(context)
+>       assert cookiecutter_dict == context['cookiecutter']
+E       AssertionError: assert OrderedDict([('full_name', 'Your Name'), ('check', ['yes', 'no']), ('nothing', 'ok')]) == {'full_name': 'Your Name', 'check': ['yes', 'no'], 'nothing': 'ok', '__prompts__': {'full_name': 'Name please', 'check': 'Checking'}}
+E         
+E         Common items:
+E         {'check': ['yes', 'no'], 'full_name': 'Your Name', 'nothing': 'ok'}
+E         Right contains 1 more item:
+E         {'__prompts__': {'check': 'Checking', 'full_name': 'Name please'}}
+E         
+E         Full diff:
+E         + OrderedDict({
+E         - {
+E         -     '__prompts__': {
+E         -         'check': 'Checking',
+E         -         'full_name': 'Name please',
+E         -     },
+E               'check': [
+E                   'yes',
+E                   'no',
+E               ],
+E               'full_name': 'Your Name',
+E               'nothing': 'ok',
+E         - }
+E         + })
+
+tests/test_prompt.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] - AssertionError: assert OrderedDict([('full_name', 'Your Name'), ('check', ['yes', 'no']), ('nothing', 'ok')]) == {'full_name': 'Your Name', 'check': ['yes', 'no'], 'nothing': 'ok', '__prompts__': {'full_name': 'Name please', 'check': 'Checking'}}
+  
+  Common items:
+  {'check': ['yes', 'no'], 'full_name': 'Your Name', 'nothing': 'ok'}
+  Right contains 1 more item:
+  {'__prompts__': {'check': 'Checking', 'full_name': 'Name please'}}
+  
+  Full diff:
+  + OrderedDict({
+  - {
+  -     '__prompts__': {
+  -         'check': 'Checking',
+  -         'full_name': 'Name please',
+  -     },
+        'check': [
+            'yes',
+            'no',
+        ],
+        'full_name': 'Your Name',
+        'nothing': 'ok',
+  - }
+  + })
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 0.43s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 33s</sub>
+
+### 💬 Copilot
+
+That last failure is the context-handling regression: the new defensive copy leaves `__prompts__` behind in the caller’s context, which changes downstream prompt behavior. I’m restoring the original in-place behavior for the prompt paths and then rerunning the same container tests.
+
+---
+
+<sub>⏱️ 3m 33s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py\n@@\n-    # Work on a copy to avoid mutating the caller's context dict\n-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}\n     prompts = context['cookiecutter'].pop('__prompts__', {})\n@@\n-    # Work on a copy to avoid mutating the caller's context dict\n-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}\n     prompts = context['cookiecutter'].pop('__prompts__', {})\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py
+```
+
+
+---
+
+<sub>⏱️ 3m 42s</sub>
+
+### 💬 Copilot
+
+The context mutation fix is in. I’m doing one more pass on the requested test set, then I’ll grab the final diff exactly as requested.
+
+---
+
+<sub>⏱️ 3m 43s</sub>
+
+### ✅ `bash`
+
+**Run requested tests after final prompt fix**
+
+$ docker exec bugbash-aa8e5f0a bash -lc 'cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII\ default\ prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>64 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail PASSED
+tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] PASSED
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer FAILED
+
+=================================== FAILURES ===================================
+______________ test_prompt_should_ask_and_exit_on_user_no_answer _______________
+
+mocker = <pytest_mock.plugin.MockerFixture object at 0x793c7465e320>
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-3/test_prompt_should_ask_and_exi0')
+
+    def test_prompt_should_ask_and_exit_on_user_no_answer(mocker, tmp_path) -> None:
+        """In `prompt_and_delete()`, if the user decline to delete/reclone the \
+        repo, cookiecutter should exit."""
+        mock_read_user = mocker.patch(
+            'cookiecutter.prompt.read_user_yes_no',
+            return_value=False,
+        )
+        mock_sys_exit = mocker.patch('sys.exit', return_value=True)
+        repo_dir = Path(tmp_path, 'repo')
+        repo_dir.mkdir()
+    
+>       deleted = prompt.prompt_and_delete(str(repo_dir))
+
+tests/test_prompt.py:689: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/tmp/pytest-of-root/pytest-3/test_prompt_should_ask_and_exi0/repo'
+no_input = False
+
+    def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+        """
+        Ask user if it's okay to delete the previously-downloaded file/directory.
+    
+        If yes, delete it. If no, checks to see if the old version should be
+        reused. If yes, it's reused; otherwise, Cookiecutter exits.
+    
+        :param path: Previously downloaded zipfile.
+        :param no_input: Suppress prompt to delete repo and just delete it.
+        :return: True if the content was deleted
+        """
+        # Suppress prompt if called via API
+        if no_input:
+            ok_to_delete = True
+        else:
+            question = (
+                f"You've downloaded {path} before. Is it okay to delete and re-download it?"
+            )
+    
+            ok_to_delete = read_user_yes_no(question, 'yes')
+    
+        if ok_to_delete:
+            if os.path.isdir(path):
+                rmtree(path)
+            else:
+                os.remove(path)
+            return True
+        ok_to_reuse = read_user_yes_no("Do you want to re-use the existing version?", 'yes')
+    
+        if ok_to_reuse:
+            return False
+    
+        msg = "User declined to delete or reuse the existing repository."
+>       raise SystemExit(msg)
+E       SystemExit: User declined to delete or reuse the existing repository.
+
+cookiecutter/prompt.py:442: SystemExit
+=========================== short test summary info ============================
+FAILED tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer - SystemExit: User declined to delete or reuse the existing repository.
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 2 passed in 0.45s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 59s</sub>
+
+### 💬 Copilot
+
+One last compatibility wrinkle: the old contract went through `sys.exit()`, not a direct `SystemExit` raise. I’m switching that back so both wrapper code and the existing prompt-path mocking behave the same as before.
+
+---
+
+<sub>⏱️ 3m 59s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py\n@@\n import json\n import os\n import re\n+import sys\n@@\n     if ok_to_reuse:\n         return False\n \n     msg = \"User declined to delete or reuse the existing repository.\"\n-    raise SystemExit(msg)\n+    sys.exit(msg)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo/cookiecutter/prompt.py
+```
+
+
+---
+
+<sub>⏱️ 4m 8s</sub>
+
+### 💬 Copilot
+
+That restores the exact exit path. I’m rerunning the requested test set now and then capturing the final `git diff`.
+
+---
+
+<sub>⏱️ 4m 10s</sub>
+
+### ✅ `bash`
+
+**Run requested tests after sys.exit fix**
+
+$ docker exec bugbash-aa8e5f0a bash -lc 'cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII\ default\ prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs'
+
+<details>
+<summary>36 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: cov-6.2.1, mock-3.14.1, anyio-4.10.0
+collecting ... collected 4 items
+
+tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail PASSED
+tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] PASSED
+tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer PASSED
+tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse PASSED
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.20-final-0 _______________
+
+Name                          Stmts   Miss  Cover   Missing
+-----------------------------------------------------------
+cookiecutter/__init__.py          2      0   100%
+cookiecutter/cli.py              77     77     0%   3-258
+cookiecutter/config.py           61     45    26%   38-39, 48-58, 63-86, 112-140
+cookiecutter/environment.py      23      4    83%   41-43, 56
+cookiecutter/exceptions.py       27      4    85%   137-139, 143
+cookiecutter/extensions.py       70     30    57%   32, 45-49, 77, 105, 128-139, 142-144, 148-175
+cookiecutter/find.py             16     16     0%   3-38
+cookiecutter/generate.py        205    205     0%   3-469
+cookiecutter/hooks.py            95     23    76%   66-67, 76, 90, 104, 106, 118-122, 157-158, 180-194, 210, 222
+cookiecutter/log.py              22     22     0%   3-56
+cookiecutter/main.py             74     74     0%   8-215
+cookiecutter/prompt.py          194    110    43%   31-42, 53-58, 75-82, 90, 102-137, 148-160, 173, 183-191, 223, 225, 232, 234, 243-249, 259-261, 279-282, 308-309, 311-312, 327-332, 341-343, 349, 354-364, 379-407, 423, 432-436, 440
+cookiecutter/replay.py           25     25     0%   7-51
+cookiecutter/repository.py       42     42     0%   3-139
+cookiecutter/utils.py            53     15    72%   31-32, 40, 48-53, 83-89
+cookiecutter/vcs.py              63     63     0%   3-139
+cookiecutter/zipfile.py          64     64     0%   3-125
+-----------------------------------------------------------
+TOTAL                          1113    819    26%
+============================== 4 passed in 0.52s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 18s</sub>
+
+### 💬 Copilot
+
+The requested tests are green. I’m grabbing the final patch diff from git so I can hand back the exact change set.
+
+---
+
+<sub>⏱️ 4m 19s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_gpt-5.4_zume19t3/repo && git --no-pager diff
+
+<details>
+<summary>92 lines</summary>
+
+```diff
+diff --git a/cookiecutter/hooks.py b/cookiecutter/hooks.py
+index c3334ca..7622e25 100644
+--- a/cookiecutter/hooks.py
++++ b/cookiecutter/hooks.py
+@@ -92,10 +92,27 @@ def run_script(script_path: str, cwd: Path | str = '.') -> None:
+     utils.make_executable(script_path)
+ 
+     try:
+-        proc = subprocess.Popen(script_command, shell=run_thru_shell, cwd=cwd)  # nosec
+-        exit_status = proc.wait()
++        proc = subprocess.run(  # nosec
++            script_command,
++            shell=run_thru_shell,
++            cwd=cwd,
++            capture_output=True,
++            text=True,
++            check=False,
++        )
++        if proc.stdout:
++            sys.stdout.write(proc.stdout)
++        if proc.stderr:
++            sys.stderr.write(proc.stderr)
++
++        exit_status = proc.returncode
+         if exit_status != EXIT_SUCCESS:
+-            msg = f'Hook script failed (exit status: {exit_status})'
++            output = (proc.stderr or proc.stdout).strip()
++            msg = (
++                f'{output}\nHook script failed (exit status: {exit_status})'
++                if output
++                else f'Hook script failed (exit status: {exit_status})'
++            )
+             raise FailedHookException(msg)
+     except OSError as err:
+         if err.errno == errno.ENOEXEC:
+@@ -197,5 +214,9 @@ def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
+     # Run using the same path as other hooks (run_hook -> run_script_with_context)
+     empty_context: dict[str, Any] = {}
+     with work_in(repo_dir):
+-        run_hook('pre_prompt', str(repo_dir), empty_context)
++        try:
++            run_hook('pre_prompt', str(repo_dir), empty_context)
++        except FailedHookException as error:
++            msg = f'Pre-Prompt Hook script failed: {error}'
++            raise FailedHookException(msg) from error
+     return repo_dir
+diff --git a/cookiecutter/prompt.py b/cookiecutter/prompt.py
+index 8e5542d..b6d53f2 100644
+--- a/cookiecutter/prompt.py
++++ b/cookiecutter/prompt.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import json
+ import os
+ import re
++import sys
+ from collections import OrderedDict
+ from collections.abc import Iterator
+ from itertools import starmap
+@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
+ from jinja2.exceptions import UndefinedError
+ from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
+ 
+-from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
++from cookiecutter.exceptions import UndefinedVariableInTemplate
+ from cookiecutter.utils import create_env_with_context, rmtree
+ 
+ if TYPE_CHECKING:
+@@ -76,6 +77,8 @@ def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
+         if prompts and var_name in prompts and prompts[var_name]
+         else var_name
+     )
++    if isinstance(default_value, str):
++        default_value = YesNoPrompt().process_response(default_value)
+     return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
+ 
+ 
+@@ -291,8 +294,6 @@ def prompt_for_config(
+     cookiecutter_dict = OrderedDict([])
+     env = create_env_with_context(context)
+ 
+-    # Work on a copy to avoid mutating the caller's context dict
+-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
+     prompts = context['cookiecutter'].pop('__prompts__', {})
+ 
+     # First pass: Handle simple and raw variables, plus choices.
+@@ -379,8 +380,6 @@ def choose_nested_template(
+     env = create_env_with_context(context)
+     prefix = ""
+ 
+-    # Work on a copy to avoid mutating the caller's context dict
+-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
+     prompts = context['cookiecutter'].pop('__prompts__', {})
+     key = "templates"
+     config = context['cookiecutter'].get(key, {})
+@@ -441,4 +440,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
+         return False
+ 
+     msg = "User declined to delete or reuse the existing repository."
+-    raise RepositoryRefused(msg)
++    sys.exit(msg)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 4m 33s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `cookiecutter/prompt.py` and `cookiecutter/hooks.py`.
+
+The patch restores the old refusal contract by routing the "delete and reuse both declined" path back through `sys.exit(...)`, normalizes string yes/no defaults like `"yes"` for the Rich-backed confirm prompt, restores the original `__prompts__` context mutation behavior used during prompt processing, and makes pre-prompt hook failures surface the expected `Pre-Prompt Hook script failed` wording while still preserving hook output in the exception text.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

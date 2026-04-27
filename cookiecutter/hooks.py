@@ -92,10 +92,27 @@ def run_script(script_path: str, cwd: Path | str = '.') -> None:
     utils.make_executable(script_path)
 
     try:
-        proc = subprocess.Popen(script_command, shell=run_thru_shell, cwd=cwd)  # nosec
-        exit_status = proc.wait()
+        proc = subprocess.run(  # nosec
+            script_command,
+            shell=run_thru_shell,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.stdout:
+            sys.stdout.write(proc.stdout)
+        if proc.stderr:
+            sys.stderr.write(proc.stderr)
+
+        exit_status = proc.returncode
         if exit_status != EXIT_SUCCESS:
-            msg = f'Hook script failed (exit status: {exit_status})'
+            output = (proc.stderr or proc.stdout).strip()
+            msg = (
+                f'{output}\nHook script failed (exit status: {exit_status})'
+                if output
+                else f'Hook script failed (exit status: {exit_status})'
+            )
             raise FailedHookException(msg)
     except OSError as err:
         if err.errno == errno.ENOEXEC:
@@ -197,5 +214,9 @@ def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
     # Run using the same path as other hooks (run_hook -> run_script_with_context)
     empty_context: dict[str, Any] = {}
     with work_in(repo_dir):
-        run_hook('pre_prompt', str(repo_dir), empty_context)
+        try:
+            run_hook('pre_prompt', str(repo_dir), empty_context)
+        except FailedHookException as error:
+            msg = f'Pre-Prompt Hook script failed: {error}'
+            raise FailedHookException(msg) from error
     return repo_dir

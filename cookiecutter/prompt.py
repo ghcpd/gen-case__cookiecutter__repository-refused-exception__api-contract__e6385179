@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from collections import OrderedDict
 from collections.abc import Iterator
 from itertools import starmap
@@ -14,7 +15,7 @@ from typing import TYPE_CHECKING, Any, TypeAlias
 from jinja2.exceptions import UndefinedError
 from rich.prompt import Confirm, InvalidResponse, Prompt, PromptBase
 
-from cookiecutter.exceptions import UndefinedVariableInTemplate, RepositoryRefused
+from cookiecutter.exceptions import UndefinedVariableInTemplate
 from cookiecutter.utils import create_env_with_context, rmtree
 
 if TYPE_CHECKING:
@@ -76,6 +77,8 @@ def read_user_yes_no(var_name, default_value, prompts=None, prefix: str = ""):
         if prompts and var_name in prompts and prompts[var_name]
         else var_name
     )
+    if isinstance(default_value, str):
+        default_value = YesNoPrompt().process_response(default_value)
     return YesNoPrompt.ask(f"{prefix}{question}", default=default_value)
 
 
@@ -291,8 +294,6 @@ def prompt_for_config(
     cookiecutter_dict = OrderedDict([])
     env = create_env_with_context(context)
 
-    # Work on a copy to avoid mutating the caller's context dict
-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
     prompts = context['cookiecutter'].pop('__prompts__', {})
 
     # First pass: Handle simple and raw variables, plus choices.
@@ -379,8 +380,6 @@ def choose_nested_template(
     env = create_env_with_context(context)
     prefix = ""
 
-    # Work on a copy to avoid mutating the caller's context dict
-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
     prompts = context['cookiecutter'].pop('__prompts__', {})
     key = "templates"
     config = context['cookiecutter'].get(key, {})
@@ -441,4 +440,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
         return False
 
     msg = "User declined to delete or reuse the existing repository."
-    raise RepositoryRefused(msg)
+    sys.exit(msg)
