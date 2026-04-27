@@ -197,5 +197,8 @@ def run_pre_prompt_hook(repo_dir: Path | str) -> Path | str:
     # Run using the same path as other hooks (run_hook -> run_script_with_context)
     empty_context: dict[str, Any] = {}
     with work_in(repo_dir):
-        run_hook('pre_prompt', str(repo_dir), empty_context)
+        try:
+            run_hook('pre_prompt', str(repo_dir), empty_context)
+        except FailedHookException:
+            raise FailedHookException('Pre-Prompt Hook script failed')
     return repo_dir
