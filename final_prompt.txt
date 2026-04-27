@@ -1,0 +1,69 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_claude-opus-4.6_d0y_iz5h/repo  (read & edit files here)
+- Docker container: bugbash-38252819  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Upgrading cookiecutter causes scripts to crash instead of exiting gracefully when declining to reuse a cached template
+
+**Environment:**
+- Python 3.11.7
+- cookiecutter (latest from main)
+- Ubuntu 22.04
+- pip 24.x
+
+**What happened:**
+
+After upgrading cookiecutter to the latest version, my CI pipeline started failing in a weird way. We have a workflow that tries to re-generate a project from a cached template, and if the user (or in our case, the automation) says "no" to both deleting and reusing the old template directory, the tool used to just exit quietly with a zero-ish exit. Now it throws some kind of unhandled exception and blows up with a traceback.
+
+We were wrapping the call in a try/except catching SystemExit (which is what the old version raised when you declined everything), and now that doesn't catch whatever new error is being thrown. Our wrapper script just crashes with an ugly traceback instead of handling the refusal gracefully. It's breaking our nightly doc generation job because we cache templates between runs.
+
+I also noticed that one of our custom pre-prompt hook scripts that intentionally fails (we use it as a guard to block certain environments) is now producing a different error message than before. The hook still fails, but the error output changed, which is breaking our log parser that looks for specific failure strings.
+
+On top of that, we have a template that uses custom prompt messages (the `__prompts__` feature), and something about how the prompts are processed seems off now — one of our ASCII-only templates with simple default values started behaving differently during the prompt phase. Not sure if it's an encoding thing or maybe something about how the context is being handled internally? We haven't changed our template at all.
+
+**Steps to reproduce:**
+1. Have a previously cached/downloaded template in the cookiecutter cache directory
+2. Run cookiecutter against the same template
+3. Answer "no" to the delete prompt
+4. Answer "no" to the reuse prompt
+5. Observe: instead of a clean exit, you get a traceback with some custom exception
+
+**Expected behavior:**
+The tool should exit cleanly like it used to, not throw an unhandled library-specific exception. Any tooling wrapping cookiecutter that catches SystemExit will break.
+
+**My guess:**
+Maybe this is related to some dependency update? Or possibly a Python version compatibility thing? I'm on 3.11 and maybe the exit handling changed? I also wonder if the Rich library update might have affected prompt behavior somehow. Not sure.
+
+This is blocking our release pipeline so any help would be appreciated.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-38252819 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_claude-opus-4.6_d0y_iz5h/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-38252819 bash -c "cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_claude-opus-4.6_d0y_iz5h/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_claude-opus-4.6_d0y_iz5h/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-38252819 bash -c "cd /repo && python3 -m pytest tests/test_pre_prompt_hooks.py::test_run_pre_prompt_python_hook_fail tests/test_prompt.py::TestPrompt::test_prompt_for_config_with_human_prompts[ASCII default prompt/input] tests/test_prompt.py::test_prompt_should_ask_and_exit_on_user_no_answer tests/test_prompt.py::test_prompt_should_ask_and_keep_repo_on_no_reuse -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__repository-refused-exception__api-contract__e6385179_claude-opus-4.6_d0y_iz5h/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
