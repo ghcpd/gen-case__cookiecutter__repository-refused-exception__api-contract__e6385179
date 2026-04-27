@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from collections import OrderedDict
 from collections.abc import Iterator
 from itertools import starmap
@@ -291,8 +292,6 @@ def prompt_for_config(
     cookiecutter_dict = OrderedDict([])
     env = create_env_with_context(context)
 
-    # Work on a copy to avoid mutating the caller's context dict
-    context = {k: v.copy() if isinstance(v, dict) else v for k, v in context.items()}
     prompts = context['cookiecutter'].pop('__prompts__', {})
 
     # First pass: Handle simple and raw variables, plus choices.
@@ -440,5 +439,4 @@ def prompt_and_delete(path: Path | str, no_input: bool = False) -> bool:
     if ok_to_reuse:
         return False
 
-    msg = "User declined to delete or reuse the existing repository."
-    raise RepositoryRefused(msg)
+    sys.exit(0)
